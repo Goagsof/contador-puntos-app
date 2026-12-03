@@ -627,7 +627,6 @@ main,
   transition: color 0.3s ease;
 }
 
-/* Círculos decorativos — más pequeños, como el original (9em) */
 .op-case-btn .op-case-circle {
   position: absolute;
   top: 50%;
@@ -651,27 +650,25 @@ main,
   transform: translate(8em, -50%);
 }
 
-/* Al hover, los círculos entran un poco (no cubren todo el botón) */
 .op-case-btn:hover .op-case-circle-left {
-  transform: translate(-1.0em, -50%);
+  transform: translate(-1.5em, -50%);
 }
 
 .op-case-btn:hover .op-case-circle-right {
-  transform: translate(1.0em, -50%);
+  transform: translate(1.5em, -50%);
 }
 
 .op-case-btn:hover {
   color: #212121;
 }
 
-/* Al active, los círculos se oscurecen */
 .op-case-btn:active .op-case-circle {
   filter: brightness(0.75);
 }
 
 /* CT's: borde con degradado que respeta el border-radius */
 .op-case-btn.is-gradient {
-  border: none; /* quitamos el borde sólido */
+  border: 2px solid transparent;
   position: relative;
   background: var(--bg-card);
 }
@@ -681,12 +678,9 @@ main,
   position: absolute;
   inset: 0;
   border-radius: 8px;
-  padding: 2px; /* grosor del borde */
+  padding: 2px;
   background: linear-gradient(90deg, #ADD9BD, #D98E04);
   -webkit-mask:
-    linear-gradient(#fff 0 0) content-box,
-    linear-gradient(#fff 0 0);
-  mask:
     linear-gradient(#fff 0 0) content-box,
     linear-gradient(#fff 0 0);
   -webkit-mask-composite: xor;
@@ -781,4 +775,28 @@ main,
 /* Suavizar la transición del fondo del tab activo */
 .team-tab-name {
   transition: background 0.25s ease, color 0.25s ease, font-weight 0.25s ease;
+}
+
+/* ============================================================
+   CONTROL PANEL — Grid responsive 4x1 / 2x2
+   ============================================================ */
+
+.control-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+/* Cuando la columna derecha es angosta (DI/QC), pasa a 2x2 */
+@media (max-width: 1280px) {
+  .control-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Cuando es muy angosta (móvil), 1 columna */
+@media (max-width: 640px) {
+  .control-grid {
+    grid-template-columns: 1fr;
+  }
 }

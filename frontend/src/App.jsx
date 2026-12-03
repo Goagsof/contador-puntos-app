@@ -13,6 +13,8 @@ import LeaderEmployeeDetail from './pages/LeaderEmployeeDetail';
 import Settings from './pages/Settings';
 import MetricsPage from './pages/MetricsPage';
 import Maintenance from './pages/Maintenance';
+import AdminUsers from './pages/AdminUsers';
+import Disabled from './pages/Disabled';
 
 function App() {
   return (
@@ -31,6 +33,8 @@ function App() {
                 <Route path="/lider/empleado/:uid" element={<ProtectedRoute requireLeader><LeaderEmployeeDetail /></ProtectedRoute>} />
                 <Route path="/ajustes" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                 <Route path="/metricas" element={<ProtectedRoute><MetricsPage /></ProtectedRoute>} />
+                <Route path="/admin/usuarios" element={<ProtectedRoute requireAdmin><AdminUsers /></ProtectedRoute>} />
+                <Route path="/disabled" element={<Disabled />} />
                 <Route path="/" element={<Navigate to="/login" replace />} />
                 <Route path="*" element={<Navigate to="/login" replace />} />
               </Routes>

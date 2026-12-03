@@ -11,6 +11,7 @@ import { useTheme } from '../context/ThemeContext';
 import Header from '../components/Header';
 import SideMenu from '../components/SideMenu';
 import ThemeToggle from '../components/ThemeToggle';
+import Footer from '../components/Footer';
 
 const ACCENT_OPTIONS = [
   { key: 'azul', label: 'Azul', swatch: '#3b82f6' },
@@ -229,6 +230,7 @@ export default function Settings() {
           </section>
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

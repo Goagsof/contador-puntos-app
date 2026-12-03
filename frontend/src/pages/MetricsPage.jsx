@@ -17,6 +17,7 @@ import {
   PERIOD_START,
   PERIOD_END,
 } from '../utils/metricsHelpers';
+import Footer from '../components/Footer';
 
 export default function MetricsPage() {
   const { profile } = useAuth();
@@ -172,6 +173,7 @@ export default function MetricsPage() {
           })} />
         </div>
       </div>
+      <Footer />
     </div>
   );
 }

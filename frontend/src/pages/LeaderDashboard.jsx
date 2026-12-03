@@ -7,6 +7,7 @@ import TeamBarChart from '../components/TeamBarChart';
 import EmployeeCard from '../components/EmployeeCard';
 import { useTeamData } from '../hooks/useTeamData';
 import { Search } from 'lucide-react';
+import Footer from '../components/Footer';
 
 export default function LeaderDashboard() {
   const navigate = useNavigate();
@@ -120,6 +121,7 @@ export default function LeaderDashboard() {
           </>
         )}
       </main>
+      <Footer />
     </div>
   );
 }

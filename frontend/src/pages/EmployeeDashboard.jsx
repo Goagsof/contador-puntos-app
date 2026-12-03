@@ -10,6 +10,7 @@ import HistoryPanel from '../components/HistoryPanel';
 import ControlPanel from '../components/ControlPanel';
 import Header from '../components/Header';
 import SideMenu from '../components/SideMenu';
+import Footer from '../components/Footer';
 
 export default function EmployeeDashboard() {
   const { profile } = useAuth();
@@ -84,7 +85,7 @@ const handleNavigateMetrics = () => {
               <h2 style={styles.sectionTitle}>Resumen</h2>
               <SummaryPanel />
             </div>
-            <div style={styles.card}>
+            <div style={{ ...styles.card, flex: 1 }}>
               <h2 style={styles.sectionTitle}>Controles</h2>
               <ControlPanel />
             </div>
@@ -96,6 +97,8 @@ const handleNavigateMetrics = () => {
           <HistoryPanel />
         </section>
       </main>
+
+      <Footer />
 
       <CodeModal
         isOpen={!!pendingOperation}
@@ -138,6 +141,7 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     gap: '16px',
+    height: '100%',
   },
   card: {
     background: 'var(--bg-card)',

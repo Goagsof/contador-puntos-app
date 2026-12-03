@@ -5,6 +5,9 @@ import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import SideMenu from '../components/SideMenu';
 import { Save, AlertTriangle, Power, Trash2 } from 'lucide-react';
+import { getDocs, collection, deleteDoc, doc } from 'firebase/firestore';
+import { db } from '../firebase';
+import Footer from '../components/Footer';
 
 export default function AdminDashboard() {
   const { config, updateConfig } = useConfig();
@@ -43,10 +46,68 @@ export default function AdminDashboard() {
 
   const handleDangerReset = async () => {
     const code = prompt(
-      'Esto borrará TODOS los datos (casos, downtime y usuarios no-admin). Escribe "BORRAR TODO" para confirmar:'
+      '⚠️ ESTO BORRARÁ TODO:\n\n' +
+      '• Todos los casos (cases)\n' +
+      '• Todo el tiempo muerto (downtime)\n' +
+      '• Todos los usuarios EXCEPTO el admin\n\n' +
+      'Los usuarios de Firebase Auth se deben borrar manualmente en la consola.\n\n' +
+      'Escribe "BORRAR TODO" para confirmar:'
     );
-    if (code !== 'BORRAR TODO') return alert('Cancelado.');
-    alert('Función de borrado se implementa en el Bloque 3.');
+    if (code !== 'BORRAR TODO') {
+      if (code !== null) alert('Cancelado (no escribiste "BORRAR TODO").');
+      return;
+    }
+
+    const confirmed = confirm(
+      '¿Estás completamente seguro? Esta acción NO se puede deshacer.'
+    );
+    if (!confirmed) return;
+
+    try {
+      // 1. Borrar todos los casos
+      const casesSnap = await getDocs(collection(db, 'cases'));
+      let casesCount = 0;
+      for (const c of casesSnap.docs) {
+        await deleteDoc(doc(db, 'cases', c.id));
+        casesCount++;
+      }
+
+      // 2. Borrar todo el downtime de todos los usuarios
+      const usersSnap = await getDocs(collection(db, 'users'));
+      let dtCount = 0;
+      let usersCount = 0;
+      let adminSkipped = false;
+
+      for (const u of usersSnap.docs) {
+        const userData = u.data();
+
+        // Borrar downtime (subcolección days)
+        const dtSnap = await getDocs(collection(db, 'downtime', u.id, 'days'));
+        for (const d of dtSnap.docs) {
+          await deleteDoc(doc(db, 'downtime', u.id, 'days', d.id));
+          dtCount++;
+        }
+
+        // Borrar usuario (excepto admin)
+        if (userData.role === 'admin') {
+          adminSkipped = true;
+        } else {
+          await deleteDoc(doc(db, 'users', u.id));
+          usersCount++;
+        }
+      }
+
+      alert(
+        `✅ Borrado completado:\n\n` +
+        `• ${casesCount} casos eliminados\n` +
+        `• ${dtCount} registros de downtime eliminados\n` +
+        `• ${usersCount} usuarios eliminados\n\n` +
+        (adminSkipped ? '• El usuario admin se mantuvo.\n\n' : '') +
+        `⚠️ RECUERDA: borrar los usuarios de Firebase Auth manualmente en la consola (Authentication → Users).`
+      );
+    } catch (err) {
+      alert('Error al borrar: ' + err.message);
+    }
   };
 
   return (
@@ -178,6 +239,7 @@ export default function AdminDashboard() {
           </button>
         </section>
       </main>
+      <Footer />
     </div>
   );
 }

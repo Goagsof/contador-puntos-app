@@ -29,7 +29,7 @@ export default function OperationsPanel({ departments = [], onOperationClick }) 
       ...styles.button,
       ...(isGradient
         ? {
-            borderImage: `linear-gradient(90deg, ${CTS_LEFT}, ${CTS_RIGHT}) 1`,
+            borderColor: 'transparent',
             color: 'var(--text-h)',
           }
         : {
@@ -126,7 +126,7 @@ const styles = {
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 200px), 1fr))',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 180px), 1fr))',
     gap: '12px',
   },
   button: {
@@ -135,7 +135,7 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
-    padding: '0.7em 1.2em',
+    padding: '16px 12px',       
     border: '2px solid',
     borderRadius: '8px',
     fontSize: '0.85rem',
@@ -145,9 +145,9 @@ const styles = {
     transition: 'border-color 0.3s, color 0.3s',
     userSelect: 'none',
     textAlign: 'center',
-    minHeight: '56px',
+    minHeight: '64px',            
     boxSizing: 'border-box',
-    lineHeight: 1.3,
+    lineHeight: 1.35,            
     width: '100%',
     background: 'var(--bg-card)',
   },

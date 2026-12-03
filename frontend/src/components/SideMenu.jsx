@@ -74,12 +74,12 @@ export default function SideMenu({ isOpen, onClose }) {
             />
           )}
           {role === 'admin' && (
-          <MenuItem
-            icon={<Users size={18} />}
-            label="Usuarios"
-            active={isActive('/admin/usuarios')}
-            onClick={() => go('/admin')} // temporal, mañana lo separamos
-          />
+            <MenuItem
+              icon={<Users size={18} />}
+              label="Usuarios"
+              active={isActive('/admin/usuarios')}
+              onClick={() => go('/admin/usuarios')}
+            />
           )}
           <MenuItem
             icon={<SettingsIcon size={18} />}

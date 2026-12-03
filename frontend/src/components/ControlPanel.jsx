@@ -39,7 +39,7 @@ export default function ControlPanel() {
 
   return (
     <>
-      <div style={styles.grid}>
+      <div className="control-grid">
         <button
           onClick={handleUndo}
           disabled={cases.length === 0}
@@ -105,18 +105,20 @@ export default function ControlPanel() {
 const styles = {
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(4, 1fr)',
-    gap: '8px',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))',
+    gap: '10px',
   },
   btn: {
-    padding: '12px 8px',
+    padding: '14px 12px',
     borderRadius: '10px',
     border: '1px solid var(--border)',
     cursor: 'pointer',
-    fontSize: '0.8rem',
+    fontSize: '0.85rem',
     fontWeight: 500,
     transition: 'all 0.15s',
-    lineHeight: 1.2,
+    lineHeight: 1.3,
+    minHeight: '56px',
+    boxSizing: 'border-box',
   },
   undo: {
     background: 'var(--bg-soft)',
