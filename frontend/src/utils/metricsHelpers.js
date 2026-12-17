@@ -1,17 +1,52 @@
-// Utilidades para la pantalla de Métricas
+// ============================================================
+// PERÍODO DINÁMICO
+// El período se calcula automáticamente basado en la fecha actual.
+// Cada período dura 2 semanas (lunes a sábado = 12 días).
+// El período "actual" es el que contiene la fecha de hoy.
+// ============================================================
 
-// ⚠️ Estos valores son el fallback si no hay config en Firestore.
-// La app lee el período real desde ConfigContext.
-export const PERIOD_START_FALLBACK = '2026-11-23';
-export const PERIOD_END_FALLBACK = '2026-12-05';
 export const PERIOD_GOAL_FALLBACK = 80;
 
-// Estas constantes se mantienen para no romper las imports existentes,
-// pero la app debería usar useConfig() para obtener el período real.
-export const PERIOD_START = PERIOD_START_FALLBACK;
-export const PERIOD_END = PERIOD_END_FALLBACK;
-export const PERIOD_GOAL = PERIOD_GOAL_FALLBACK;
+// Calcula el período actual (2 semanas: lunes a sábado) basado en hoy
+export function getCurrentPeriod() {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
+  // Día de la semana: 0=dom, 1=lun, ..., 6=sáb
+  const dayOfWeek = today.getDay();
+
+  // Encontrar el lunes de esta semana (o el lunes anterior si hoy es domingo)
+  const monday = new Date(today);
+  if (dayOfWeek === 0) {
+    // Domingo → el lunes de esta semana fue hace 6 días
+    monday.setDate(monday.getDate() - 6);
+  } else {
+    // Lunes a sábado → el lunes de esta semana es hoy - (dayOfWeek - 1)
+    monday.setDate(monday.getDate() - (dayOfWeek - 1));
+  }
+
+  // El período empieza el lunes y dura 2 semanas (12 días: lunes a sábado)
+  const periodStart = new Date(monday);
+  const periodEnd = new Date(monday);
+  periodEnd.setDate(periodEnd.getDate() + 11); // 12 días (lunes a sábado)
+
+  const fmt = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  };
+
+  return {
+    periodStart: fmt(periodStart),
+    periodEnd: fmt(periodEnd),
+  };
+}
+
+// Se mantienen para no romper imports existentes, pero la app debe usar getCurrentPeriod() o useConfig().
+export const PERIOD_START = getCurrentPeriod().periodStart;
+export const PERIOD_END = getCurrentPeriod().periodEnd;
+export const PERIOD_GOAL = PERIOD_GOAL_FALLBACK;
 export const COLORS = {
   unbonded: '#ADD9BD',
   therapeutic: '#D98E04',
@@ -46,10 +81,10 @@ export function isExtra(date) {
 }
 
 // Devuelve el rango de días del período (incluye sábados y domingos)
-export function getPeriodDays() {
+export function getPeriodDays(startDate, endDate) {
   const days = [];
-  const start = new Date(PERIOD_START + 'T00:00:00');
-  const end = new Date(PERIOD_END + 'T23:59:59');
+  const start = new Date(startDate + 'T00:00:00');
+  const end = new Date(endDate + 'T23:59:59');
   for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
     days.push(new Date(d));
   }

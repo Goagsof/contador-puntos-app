@@ -149,7 +149,6 @@ const styles = {
     boxSizing: 'border-box',
     lineHeight: 1.35,            
     width: '100%',
-    background: 'var(--bg-card)',
   },
   buttonHover: {
     color: '#212121',

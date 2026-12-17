@@ -91,7 +91,7 @@ export default function LeaderDashboard() {
               ) : (
                 <>
                   {/* Gráfica de barras */}
-                  <div style={styles.card}>
+                  <div className="card" style={styles.card}>
                     <h3 style={styles.sectionTitle}>Producción de hoy</h3>
                     <TeamBarChart
                       employeeStats={filteredStats}
@@ -100,7 +100,7 @@ export default function LeaderDashboard() {
                   </div>
 
                   {/* Grid de tarjetas */}
-                  <div style={styles.cardsGrid}>
+                  <div className="card" style={styles.cardsGrid}>
                     {filteredStats.map((emp) => (
                       <EmployeeCard
                         key={emp.id}
@@ -129,7 +129,7 @@ export default function LeaderDashboard() {
 const styles = {
   page: {
     minHeight: '100vh',
-    background: 'var(--bg)',
+    background: 'transparent',
     color: 'var(--text)',
   },
   main: {
@@ -138,7 +138,6 @@ const styles = {
     padding: '24px 16px 48px',
   },
   content: {
-    background: 'var(--bg-card)',
     border: '1px solid var(--border)',
     borderBottomLeftRadius: '14px',
     borderBottomRightRadius: '14px',

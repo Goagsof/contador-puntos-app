@@ -85,7 +85,7 @@ export default function AdminUsers() {
           <p style={styles.loading}>Cargando usuarios...</p>
         ) : (
           groups.map((g) => (
-            <section key={g.key} style={styles.group}>
+            <section key={g.key} className="card" style={styles.group}>
               <h2 style={styles.groupTitle}>
                 {g.label}{' '}
                 <span style={styles.count}>({g.users.length})</span>
@@ -139,7 +139,7 @@ export default function AdminUsers() {
 }
 
 const styles = {
-  page: { minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' },
+  page: { minHeight: '100vh', background: 'transparent', color: 'var(--text)' },
   main: { maxWidth: '1400px', margin: '0 auto', padding: '24px 16px 48px' },
   toolbar: {
     display: 'flex',
@@ -198,7 +198,6 @@ const styles = {
   card: {
     textAlign: 'left',
     padding: '14px',
-    background: 'var(--bg-card)',
     border: '1px solid var(--border)',
     borderRadius: '12px',
     cursor: 'pointer',

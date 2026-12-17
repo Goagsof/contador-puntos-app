@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, useRef } from 'react';
 import {
   collection,
   query,
@@ -14,13 +14,11 @@ import {
 } from 'firebase/firestore';
 import { db } from '../firebase';
 import { useAuth } from './AuthContext';
-import { PERIOD_START, PERIOD_END } from '../utils/metricsHelpers';
 import { useConfig } from './ConfigContext';
 import { useNavigate } from 'react-router-dom';
 
 const CasesContext = createContext();
 
-// Helpers de fecha
 function todayKey() {
   const d = new Date();
   const y = d.getFullYear();
@@ -38,17 +36,20 @@ function dateKeyFromDate(d) {
 
 export function CasesProvider({ children }) {
   const { user, profile } = useAuth();
+  const { config } = useConfig();
   const [cases, setCases] = useState([]);
   const [loading, setLoading] = useState(true);
   const [downtime, setDowntime] = useState(0);
-  const { config } = useConfig();
   const navigate = useNavigate();
+  const hasEnsured = useRef(false);
+
   // Si hay mantenimiento y no es admin, redirigir
   useEffect(() => {
     if (config.maintenance && profile?.role !== 'admin') {
       navigate('/maintenance');
     }
   }, [config.maintenance, profile, navigate]);
+
   // --- Casos ---
   useEffect(() => {
     if (!user) {
@@ -202,10 +203,8 @@ export function CasesProvider({ children }) {
   const ensureDowntimeForEmptyDays = async (startDate, endDate, existingCases) => {
     if (!user) return;
 
-    // 1. Obtener downtime existente del rango
     const existingDowntime = await getDowntimeRange(startDate, endDate);
 
-    // 2. Agrupar casos por día (YYYY-MM-DD)
     const casesByDay = {};
     existingCases.forEach((c) => {
       const ts = c.timestamp?.toDate?.();
@@ -214,22 +213,18 @@ export function CasesProvider({ children }) {
       casesByDay[key] = (casesByDay[key] || 0) + 1;
     });
 
-    // 3. Recorrer días del rango (solo los que ya pasaron)
     const start = new Date(startDate + 'T00:00:00');
     const end = new Date(endDate + 'T23:59:59');
 
-    // Fecha de hoy a medianoche (para comparar solo por día)
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
     const writes = [];
 
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
-      const dayOfWeek = d.getDay(); // 0=dom, 6=sáb
-      // Solo lunes-viernes (1-5)
+      const dayOfWeek = d.getDay();
       if (dayOfWeek === 0 || dayOfWeek === 6) continue;
 
-      // 👇 SOLO días estrictamente anteriores a hoy (ayer o antes)
       const dayOnly = new Date(d);
       dayOnly.setHours(0, 0, 0, 0);
       if (dayOnly >= today) continue;
@@ -238,7 +233,6 @@ export function CasesProvider({ children }) {
       const hasCases = !!casesByDay[key];
       const hasDowntime = existingDowntime[key] !== undefined;
 
-      // Si no hay casos y no hay downtime registrado → guardar 8 hrs
       if (!hasCases && !hasDowntime) {
         writes.push(
           setDoc(
@@ -253,19 +247,66 @@ export function CasesProvider({ children }) {
     await Promise.all(writes);
   };
 
-  // --- Ejecutar ensureDowntimeForEmptyDays al cargar (global) ---
-  // ⚠️ Este useEffect va DESPUÉS de la definición de ensureDowntimeForEmptyDays
+  // --- Limpiar downtime de días que sí tuvieron casos ---
+  const cleanWrongDowntime = async (startDate, endDate, existingCases) => {
+    if (!user) return;
+
+    const existingDowntime = await getDowntimeRange(startDate, endDate);
+
+    const casesByDay = {};
+    existingCases.forEach((c) => {
+      const ts = c.timestamp?.toDate?.();
+      if (!ts) return;
+      const key = dateKeyFromDate(ts);
+      casesByDay[key] = (casesByDay[key] || 0) + 1;
+    });
+
+    const start = new Date(startDate + 'T00:00:00');
+    const end = new Date(endDate + 'T23:59:59');
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const deletes = [];
+
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+      const dayOfWeek = d.getDay();
+      if (dayOfWeek === 0 || dayOfWeek === 6) continue;
+
+      const dayOnly = new Date(d);
+      dayOnly.setHours(0, 0, 0, 0);
+      if (dayOnly >= today) continue;
+
+      const key = dateKeyFromDate(d);
+      const hasCases = !!casesByDay[key];
+      const hasDowntime = existingDowntime[key] !== undefined;
+
+      // Si tiene casos Y tiene downtime → borrar el downtime (no debería estar)
+      // Si tiene casos Y tiene downtime EXACTAMENTE 8 → borrar (es el automático)
+      if (hasCases && hasDowntime && existingDowntime[key] === 8) {
+        deletes.push(
+          deleteDoc(doc(db, 'downtime', user.uid, 'days', key))
+        );
+      }
+    }
+
+    await Promise.all(deletes);
+  };
+
+  // --- Ejecutar ensure + clean al cargar (global, solo admin para escribir) ---
   useEffect(() => {
-    if (!user || cases.length === 0) return;
-    // Evitar ejecuciones múltiples en la misma sesión
-    const key = `ensure-downtime-${user.uid}-${new Date().toDateString()}`;
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key, '1');
-    ensureDowntimeForEmptyDays(PERIOD_START, PERIOD_END, cases).catch((err) =>
-      console.error('Error asegurando downtime:', err)
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, cases.length]);
+    if (!user || loading) return;
+    if (hasEnsured.current) return;
+    hasEnsured.current = true;
+
+    (async () => {
+      try {
+        await cleanWrongDowntime(config.periodStart, config.periodEnd, cases);
+        await ensureDowntimeForEmptyDays(config.periodStart, config.periodEnd, cases);
+      } catch (err) {
+        console.error('Error asegurando downtime:', err);
+      }
+    })();
+  }, [user, loading, cases, config.periodStart, config.periodEnd]);
 
   return (
     <CasesContext.Provider
@@ -282,6 +323,7 @@ export function CasesProvider({ children }) {
         updateNotes,
         getDowntimeRange,
         ensureDowntimeForEmptyDays,
+        cleanWrongDowntime,
       }}
     >
       {children}

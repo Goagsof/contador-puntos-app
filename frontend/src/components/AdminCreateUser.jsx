@@ -77,7 +77,7 @@ export default function AdminCreateUser({ onClose, onCreated }) {
 
   return (
     <div style={styles.overlay} onClick={onClose}>
-      <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+      <div className="glass" style={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div style={styles.header}>
           <h3 style={styles.title}>Crear usuario</h3>
           <button onClick={onClose} style={styles.closeBtn}>
@@ -188,7 +188,6 @@ const styles = {
     padding: '20px',
   },
   modal: {
-    background: 'var(--bg-card)',
     border: '1px solid var(--border)',
     borderRadius: '16px',
     boxShadow: 'var(--shadow)',

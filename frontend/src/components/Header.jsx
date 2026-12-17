@@ -22,7 +22,7 @@ export default function Header({ title, onMenuClick, isMenuOpen = false, showDep
   };
 
   return (
-    <header style={styles.header}>
+    <header className="glass-header" style={styles.header}>
       <div style={styles.left}>
         <HamburgerButton isOpen={isMenuOpen} onClick={onMenuClick} title="Menú" />
       </div>
@@ -43,7 +43,7 @@ export default function Header({ title, onMenuClick, isMenuOpen = false, showDep
         <Clock />
         <ThemeToggle />
         <button onClick={goHome} style={styles.logoBtn} title="Ir al inicio">
-          <img src="/Dentsply_Sirona_Logo.webp" alt="Dentsply Sirona" style={styles.logo} />
+          <img src="/logo_CP.png" alt="Contador de Puntos" style={styles.logo} />
         </button>
       </div>
     </header>
@@ -52,8 +52,6 @@ export default function Header({ title, onMenuClick, isMenuOpen = false, showDep
 
 const styles = {
   header: {
-    background: 'var(--bg-card)',
-    borderBottom: '1px solid var(--border)',
     padding: '0 20px',
     display: 'flex',
     alignItems: 'center',
@@ -90,7 +88,7 @@ const styles = {
     transition: 'opacity 0.15s',
   },
   logo: {
-    height: '44px',
+    height: '50px',
     width: 'auto',
     maxWidth: '160px',
   },

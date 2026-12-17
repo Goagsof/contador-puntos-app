@@ -13,7 +13,7 @@ export default function NotesModal({ isOpen, caseItem, onSave, onCancel }) {
 
   return (
     <div style={styles.overlay}>
-      <div style={styles.modal}>
+      <div  className="glass" style={styles.modal}>
         <h3 style={styles.title}>Notas del Caso</h3>
         <p style={styles.subtitle}>
           Caso: <strong>{caseItem.code}</strong> · {caseItem.description}
@@ -56,7 +56,6 @@ const styles = {
     zIndex: 1000,
   },
   modal: {
-    background: 'var(--bg-card)',
     borderRadius: '16px',
     padding: '28px',
     width: '92%',

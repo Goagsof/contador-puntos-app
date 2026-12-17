@@ -10,23 +10,12 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import Header from '../components/Header';
 import SideMenu from '../components/SideMenu';
-import ThemeToggle from '../components/ThemeToggle';
 import Footer from '../components/Footer';
-
-const ACCENT_OPTIONS = [
-  { key: 'azul', label: 'Azul', swatch: '#3b82f6' },
-  { key: 'green', label: 'Verde', swatch: '#22c55e' },
-  { key: 'lila', label: 'Lila', swatch: '#a78bfa' },
-  { key: 'menta', label: 'Menta', swatch: '#2dd4bf' },
-  { key: 'amarillo', label: 'Amarillo', swatch: '#eab308' },
-  { key: 'naranja', label: 'Naranja', swatch: '#f97316' },
-  { key: 'rosa', label: 'Rosa', swatch: '#ec4899' },
-  { key: 'celeste', label: 'Celeste', swatch: '#0ea5e9' },
-];
+import ThemeToggle from '../components/ThemeToggle';
 
 export default function Settings() {
   const { user, profile, logout } = useAuth();
-  const { theme, accent, setAccent } = useTheme();
+  const { combo, setCombo, COMBOS } = useTheme();
   const navigate = useNavigate();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -97,7 +86,7 @@ export default function Settings() {
         {/* Columna izquierda */}
         <div style={styles.col}>
           {/* Cuenta */}
-          <section style={styles.card}>
+          <section className="card" style={styles.card}>
             <h2 style={styles.sectionTitle}>Cuenta</h2>
             <p style={styles.row}>
               <span style={styles.label}>Nombre</span>
@@ -114,38 +103,37 @@ export default function Settings() {
           </section>
 
           {/* Apariencia */}
-          <section style={styles.card}>
+          <section className="card" style={styles.card}>
             <h2 style={styles.sectionTitle}>Apariencia</h2>
 
             <div style={styles.row}>
               <span style={styles.label}>Modo</span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span style={{ ...styles.value, fontSize: '0.85rem' }}>
-                  {theme === 'dark' ? 'Oscuro' : 'Claro'}
-                </span>
-                <ThemeToggle />
-              </div>
+              <ThemeToggle />
             </div>
 
             <div style={{ marginTop: '16px' }}>
-              <p style={{ ...styles.label, marginBottom: '10px' }}>Color de acento</p>
-              <div style={styles.accentGrid}>
-                {ACCENT_OPTIONS.map((opt) => {
-                  const active = accent === opt.key;
+              <p style={{ ...styles.label, marginBottom: '10px' }}>Combinación de colores</p>
+              <div style={styles.comboGrid}>
+                {Object.entries(COMBOS).map(([key, c]) => {
+                  const active = combo === key;
                   return (
                     <button
-                      key={opt.key}
-                      onClick={() => setAccent(opt.key)}
-                      title={opt.label}
+                      key={key}
+                      onClick={() => setCombo(key)}
+                      title={c.label}
                       style={{
-                        ...styles.accentBtn,
-                        background: opt.swatch,
-                        borderColor: active ? 'var(--text-h)' : 'transparent',
+                        ...styles.comboBtn,
+                        borderColor: active ? 'var(--text-h)' : 'var(--border)',
                         outline: active ? '2px solid var(--text-h)' : 'none',
                         outlineOffset: '2px',
                       }}
                     >
-                      {active && <span style={styles.check}>✓</span>}
+                      <span
+                        style={{
+                          ...styles.comboCircle,
+                          background: `conic-gradient(from 135deg, ${c.primary} 0deg 180deg, ${c.secondary} 180deg 360deg)`,
+                        }}
+                      />
                     </button>
                   );
                 })}
@@ -160,7 +148,7 @@ export default function Settings() {
         {/* Columna derecha */}
         <div style={styles.col}>
           {/* Cambiar contraseña */}
-          <section style={styles.card}>
+          <section className="card" style={styles.card}>
             <h2 style={styles.sectionTitle}>Cambiar contraseña</h2>
 
             <form onSubmit={handleChangePassword} style={styles.form}>
@@ -222,7 +210,7 @@ export default function Settings() {
           </section>
 
           {/* Sesión */}
-          <section style={styles.card}>
+          <section className="card" style={styles.card}>
             <h2 style={styles.sectionTitle}>Sesión</h2>
             <button onClick={handleLogout} style={styles.logoutBtn}>
               Cerrar sesión
@@ -230,6 +218,7 @@ export default function Settings() {
           </section>
         </div>
       </div>
+
       <Footer />
     </div>
   );
@@ -238,8 +227,10 @@ export default function Settings() {
 const styles = {
   page: {
     minHeight: '100vh',
-    background: 'var(--bg)',
+    background: 'transparent',
     color: 'var(--text)',
+    display: 'flex',
+    flexDirection: 'column',
   },
   container: {
     maxWidth: '1400px',
@@ -256,7 +247,6 @@ const styles = {
     gap: '20px',
   },
   card: {
-    background: 'var(--bg-card)',
     border: '1px solid var(--border)',
     borderRadius: '14px',
     padding: '20px',
@@ -287,37 +277,30 @@ const styles = {
     color: 'var(--text-h)',
     fontWeight: 600,
   },
-  toggleBtn: {
-    padding: '8px 16px',
-    borderRadius: '10px',
-    border: '1px solid var(--border)',
-    background: 'var(--bg-soft)',
-    color: 'var(--text-h)',
-    cursor: 'pointer',
-    fontSize: '0.9rem',
-    fontWeight: 600,
-  },
-  accentGrid: {
+  comboGrid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(8, 1fr)',
-    gap: '10px',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(56px, 1fr))',
+    gap: '12px',
+    justifyItems: 'center',
   },
-  accentBtn: {
-    width: '100%',
-    aspectRatio: '1 / 1',
-    borderRadius: '50%',
-    border: '2px solid transparent',
-    cursor: 'pointer',
+   comboBtn: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    transition: 'transform 0.15s',
+    padding: '4px',
+    borderRadius: '50%',
+    border: '1px solid var(--border)',
+    background: 'transparent',
+    cursor: 'pointer',
+    transition: 'all 0.15s ease',
+    width: '48px',
+    height: '48px',
   },
-  check: {
-    color: '#fff',
-    fontSize: '1rem',
-    fontWeight: 700,
-    textShadow: '0 1px 2px rgba(0,0,0,0.4)',
+   comboCircle: {
+    width: '100%',
+    height: '100%',
+    borderRadius: '50%',
+    display: 'block',
   },
   hint: {
     marginTop: '10px',

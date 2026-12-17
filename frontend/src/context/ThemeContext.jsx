@@ -3,16 +3,17 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const ThemeContext = createContext();
 
 const VALID_THEMES = ['light', 'dark'];
-const VALID_ACCENTS = [
-  'azul',      // default
-  'green',
-  'lila',
-  'menta',
-  'amarillo',
-  'naranja',
-  'rosa',
-  'celeste',
-];
+
+const COMBOS = {
+  'azul-rosa':        { primary: '#3b82f6', secondary: '#ec4899', label: 'Azul + Rosa' },
+  'verde-naranja':    { primary: '#22c55e', secondary: '#f97316', label: 'Verde + Naranja' },
+  'lila-menta':       { primary: '#a78bfa', secondary: '#2dd4bf', label: 'Lila + Menta' },
+  'rosa-celeste':     { primary: '#ec4899', secondary: '#0ea5e9', label: 'Rosa + Celeste' },
+  'naranja-azul':     { primary: '#f97316', secondary: '#3b82f6', label: 'Naranja + Azul' },
+  'menta-lila':       { primary: '#2dd4bf', secondary: '#a78bfa', label: 'Menta + Lila' },
+  'verde-lima-negro': { primary: '#84cc16', secondary: '#000000', label: 'Verde Lima + Negro' },
+  'blanco-purpura':   { primary: '#ffffff', secondary: '#5e4e88', label: 'Blanco + Púrpura' },
+};
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
@@ -24,10 +25,10 @@ export function ThemeProvider({ children }) {
     return 'light';
   });
 
-  const [accent, setAccent] = useState(() => {
-    const saved = localStorage.getItem('accent');
-    if (VALID_ACCENTS.includes(saved)) return saved;
-    return 'azul';
+  const [combo, setCombo] = useState(() => {
+    const saved = localStorage.getItem('combo');
+    if (saved && COMBOS[saved]) return saved;
+    return 'azul-rosa';
   });
 
   useEffect(() => {
@@ -36,16 +37,25 @@ export function ThemeProvider({ children }) {
   }, [theme]);
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-accent', accent);
-    localStorage.setItem('accent', accent);
-  }, [accent]);
+    const c = COMBOS[combo] || COMBOS['azul-rosa'];
+    document.documentElement.style.setProperty('--primary', c.primary);
+    document.documentElement.style.setProperty('--secondary', c.secondary);
+    localStorage.setItem('combo', combo);
+  }, [combo]);
 
   const toggleTheme = () =>
     setTheme((t) => (t === 'light' ? 'dark' : 'light'));
 
   return (
     <ThemeContext.Provider
-      value={{ theme, setTheme, accent, setAccent, toggleTheme, VALID_ACCENTS }}
+      value={{
+        theme,
+        setTheme,
+        combo,
+        setCombo,
+        toggleTheme,
+        COMBOS,
+      }}
     >
       {children}
     </ThemeContext.Provider>
@@ -54,4 +64,4 @@ export function ThemeProvider({ children }) {
 
 export function useTheme() {
   return useContext(ThemeContext);
-} 
+}

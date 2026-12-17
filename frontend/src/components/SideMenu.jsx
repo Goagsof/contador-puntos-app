@@ -46,6 +46,7 @@ export default function SideMenu({ isOpen, onClose }) {
         }}
       />
       <aside
+        className="glass"
         style={{
           ...styles.panel,
           transform: isOpen ? 'translateX(0)' : 'translateX(-100%)',
@@ -152,8 +153,6 @@ const styles = {
     left: 0,
     width: '300px',
     height: 'calc(100vh - 72px)',
-    background: 'var(--bg-card)',
-    boxShadow: '4px 0 20px rgba(0,20,40,0.1)',
     zIndex: 100,
     display: 'flex',
     flexDirection: 'column',

@@ -4,13 +4,12 @@ import { useConfig } from '../context/ConfigContext';
 import { useAuth } from '../context/AuthContext';
 import Header from '../components/Header';
 import SideMenu from '../components/SideMenu';
-import { Save, AlertTriangle, Power, Trash2 } from 'lucide-react';
+import { Save, AlertTriangle, Power, Trash2, FastForward } from 'lucide-react';
 import { getDocs, collection, deleteDoc, doc } from 'firebase/firestore';
 import { db } from '../firebase';
-import Footer from '../components/Footer';
 
 export default function AdminDashboard() {
-  const { config, updateConfig } = useConfig();
+  const { config, updateConfig, advancePeriodManually } = useConfig();
   const { logout } = useAuth();
   const navigate = useNavigate();
 
@@ -24,6 +23,7 @@ export default function AdminDashboard() {
   });
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState(null);
+  const [advancing, setAdvancing] = useState(false);
 
   const handleSaveConfig = async () => {
     setSaving(true);
@@ -42,6 +42,29 @@ export default function AdminDashboard() {
     const next = !config.maintenance;
     if (next && !confirm('¿Activar modo mantenimiento? Los usuarios no-admin no podrán entrar.')) return;
     await updateConfig({ maintenance: next });
+  };
+
+  const handleAdvancePeriod = async () => {
+    const ok = confirm(
+      '⚠️ ¿Avanzar al siguiente período?\n\n' +
+      'Esto BORRARÁ todos los casos y el downtime del período actual.\n\n' +
+      '¿Continuar?'
+    );
+    if (!ok) return;
+
+    setAdvancing(true);
+    try {
+      const { newStart, newEnd } = await advancePeriodManually();
+      setForm({ ...form, periodStart: newStart, periodEnd: newEnd });
+      setMsg({
+        type: 'ok',
+        text: `Período avanzado: ${newStart} → ${newEnd}. Datos del período anterior borrados.`,
+      });
+    } catch (err) {
+      setMsg({ type: 'error', text: 'Error al avanzar: ' + err.message });
+    } finally {
+      setAdvancing(false);
+    }
   };
 
   const handleDangerReset = async () => {
@@ -64,7 +87,6 @@ export default function AdminDashboard() {
     if (!confirmed) return;
 
     try {
-      // 1. Borrar todos los casos
       const casesSnap = await getDocs(collection(db, 'cases'));
       let casesCount = 0;
       for (const c of casesSnap.docs) {
@@ -72,7 +94,6 @@ export default function AdminDashboard() {
         casesCount++;
       }
 
-      // 2. Borrar todo el downtime de todos los usuarios
       const usersSnap = await getDocs(collection(db, 'users'));
       let dtCount = 0;
       let usersCount = 0;
@@ -81,14 +102,12 @@ export default function AdminDashboard() {
       for (const u of usersSnap.docs) {
         const userData = u.data();
 
-        // Borrar downtime (subcolección days)
         const dtSnap = await getDocs(collection(db, 'downtime', u.id, 'days'));
         for (const d of dtSnap.docs) {
           await deleteDoc(doc(db, 'downtime', u.id, 'days', d.id));
           dtCount++;
         }
 
-        // Borrar usuario (excepto admin)
         if (userData.role === 'admin') {
           adminSkipped = true;
         } else {
@@ -121,7 +140,7 @@ export default function AdminDashboard() {
 
       <main style={styles.main}>
         {/* Configuración del período */}
-        <section style={styles.card}>
+        <section className="card" style={styles.card}>
           <h2 style={styles.sectionTitle}>Configuración del período</h2>
           <div style={styles.grid2}>
             <label style={styles.field}>
@@ -166,13 +185,22 @@ export default function AdminDashboard() {
               />
             </label>
           </div>
-          <button
-            onClick={handleSaveConfig}
-            disabled={saving}
-            style={styles.primaryBtn}
-          >
-            <Save size={16} /> {saving ? 'Guardando...' : 'Guardar cambios'}
-          </button>
+          <div style={styles.btnRow}>
+            <button
+              onClick={handleSaveConfig}
+              disabled={saving}
+              style={styles.primaryBtn}
+            >
+              <Save size={16} /> {saving ? 'Guardando...' : 'Guardar cambios'}
+            </button>
+            <button
+              onClick={handleAdvancePeriod}
+              disabled={advancing}
+              style={styles.advanceBtn}
+            >
+              <FastForward size={16} /> {advancing ? 'Avanzando...' : 'Avanzar período'}
+            </button>
+          </div>
           {msg && (
             <p
               style={{
@@ -189,7 +217,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* Kill switch */}
-        <section style={styles.card}>
+        <section className="card" style={styles.card}>
           <h2 style={styles.sectionTitle}>Modo mantenimiento</h2>
           <p style={styles.hint}>
             Cuando está activo, los usuarios no-admin verán una pantalla de mantenimiento
@@ -227,7 +255,7 @@ export default function AdminDashboard() {
         </section>
 
         {/* Zona de peligro */}
-        <section style={{ ...styles.card, borderColor: 'var(--danger-border)' }}>
+        <section className="card" style={{ ...styles.card, borderColor: 'var(--danger-border)' }}>
           <h2 style={{ ...styles.sectionTitle, color: 'var(--danger-text)' }}>
             <AlertTriangle size={18} /> Zona de peligro
           </h2>
@@ -239,7 +267,6 @@ export default function AdminDashboard() {
           </button>
         </section>
       </main>
-      <Footer />
     </div>
   );
 }
@@ -255,7 +282,6 @@ const styles = {
     gap: '20px',
   },
   card: {
-    background: 'var(--bg-card)',
     border: '1px solid var(--border)',
     borderRadius: '16px',
     padding: '20px',
@@ -287,11 +313,29 @@ const styles = {
     fontSize: '0.9rem',
     outline: 'none',
   },
+  btnRow: {
+    display: 'flex',
+    gap: '10px',
+    flexWrap: 'wrap',
+  },
   primaryBtn: {
     padding: '10px 20px',
     background: 'var(--primary)',
     color: '#fff',
     border: 'none',
+    borderRadius: '8px',
+    fontSize: '0.88rem',
+    fontWeight: 600,
+    cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '8px',
+  },
+  advanceBtn: {
+    padding: '10px 20px',
+    background: 'var(--bg-soft)',
+    color: 'var(--text)',
+    border: '1px solid var(--border)',
     borderRadius: '8px',
     fontSize: '0.88rem',
     fontWeight: 600,

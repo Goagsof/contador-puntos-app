@@ -212,11 +212,10 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    background: 'var(--bg)',
+    background: 'transparent',
     padding: '20px',
   },
   card: {
-    background: 'var(--bg-card)',
     padding: '36px',
     borderRadius: '16px',
     border: '1px solid var(--border)',

@@ -13,20 +13,24 @@ import {
   dateKey,
   casePoints,
   isExtra,
-  PERIOD_START,
-  PERIOD_END,
 } from '../utils/metricsHelpers';
+import { useConfig } from '../context/ConfigContext';
 
 export default function LeaderEmployeeDetail() {
   const { uid } = useParams();
   const navigate = useNavigate();
+  const { config } = useConfig();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  const PERIOD_START = config.periodStart;
+  const PERIOD_END = config.periodEnd;
 
   const [employee, setEmployee] = useState(null);
   const [cases, setCases] = useState([]);
   const [downtimeMap, setDowntimeMap] = useState({});
   const [loading, setLoading] = useState(true);
   const [view, setView] = useState('combined');
+  
 
   // Cargar perfil del empleado
   useEffect(() => {
@@ -70,7 +74,7 @@ export default function LeaderEmployeeDetail() {
 
   // Calcular datos de los días
   const daysData = useMemo(() => {
-    const days = getPeriodDays();
+    const days = getPeriodDays(PERIOD_START, PERIOD_END);
     const byDay = groupCasesByDay(cases);
     return days.map((d) => {
       const key = dateKey(d);
@@ -80,7 +84,7 @@ export default function LeaderEmployeeDetail() {
         downtime: downtimeMap[key] ?? 0,
       };
     });
-  }, [cases, downtimeMap]);
+  }, [cases, downtimeMap, PERIOD_START, PERIOD_END]);
 
   // Totales del período
   const totals = useMemo(() => {
@@ -124,7 +128,7 @@ export default function LeaderEmployeeDetail() {
     }
 
     return { totalPts, extraPts, casesCount, dtTotal, avgQuality };
-  }, [cases, downtimeMap]);
+  }, [cases, downtimeMap, PERIOD_START, PERIOD_END]);
 
   return (
     <div style={styles.page}>
@@ -154,7 +158,7 @@ export default function LeaderEmployeeDetail() {
               totalExtras={totals.extraPts}
             />
 
-            <div style={styles.card}>
+            <div  className="card" style={styles.card}>
               <div style={styles.cardHeader}>
                 <h2 style={styles.sectionTitle}>Producción por día</h2>
                 <div style={styles.toggle}>
@@ -175,7 +179,7 @@ export default function LeaderEmployeeDetail() {
               <MetricsChart daysData={daysData} view={view} downtimeMap={downtimeMap} />
             </div>
 
-            <div style={styles.card}>
+            <div className="card" style={styles.card}>
               <h2 style={styles.sectionTitle}>Desglose por tipo</h2>
               <MetricsByType
                 cases={cases.filter((c) => {
@@ -194,7 +198,7 @@ export default function LeaderEmployeeDetail() {
 }
 
 const styles = {
-  page: { minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' },
+  page: { minHeight: '100vh', background: 'transparent', color: 'var(--text)' },
   main: { maxWidth: '1400px', margin: '0 auto', padding: '24px 16px 48px', display: 'flex', flexDirection: 'column', gap: '20px' },
   headerRow: { display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' },
   backBtn: {
@@ -206,7 +210,7 @@ const styles = {
   employeeName: { fontSize: '1rem', fontWeight: 700, color: 'var(--text-h)' },
   employeeEmail: { fontSize: '0.8rem', color: 'var(--text-soft)' },
   card: {
-    background: 'var(--bg-card)', border: '1px solid var(--border)',
+    border: '1px solid var(--border)',
     borderRadius: '16px', padding: '20px', boxShadow: 'var(--shadow)',
   },
   cardHeader: {

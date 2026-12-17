@@ -38,11 +38,10 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    background: 'var(--bg)',
+    background: 'transparent',
     padding: '20px',
   },
   card: {
-    background: 'var(--bg-card)',
     border: '1px solid var(--border)',
     borderRadius: '16px',
     padding: '40px',

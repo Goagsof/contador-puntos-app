@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useCases } from '../context/CasesContext';
+import { useConfig } from '../context/ConfigContext';
 import { departmentOperations, QUALITY_THRESHOLD } from '../data/departments';
 import Header from '../components/Header';
 import SideMenu from '../components/SideMenu';
@@ -14,15 +15,17 @@ import {
   dateKey,
   casePoints,
   isExtra,
-  PERIOD_START,
-  PERIOD_END,
 } from '../utils/metricsHelpers';
 import Footer from '../components/Footer';
 
 export default function MetricsPage() {
   const { profile } = useAuth();
   const { cases, getDowntimeRange, ensureDowntimeForEmptyDays } = useCases();
+  const { config } = useConfig();
   const navigate = useNavigate();
+
+  const PERIOD_START = config.periodStart;
+  const PERIOD_END = config.periodEnd;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [view, setView] = useState(() => localStorage.getItem('metrics-view') || 'combined');
@@ -52,10 +55,10 @@ export default function MetricsPage() {
       }
     })();
     return () => { cancelled = true; };
-  }, [ensured, cases, ensureDowntimeForEmptyDays, getDowntimeRange]);
+  }, [ensured, cases, ensureDowntimeForEmptyDays, getDowntimeRange, PERIOD_START, PERIOD_END]);
 
   const daysData = useMemo(() => {
-    const days = getPeriodDays();
+    const days = getPeriodDays(PERIOD_START, PERIOD_END);
     const byDay = groupCasesByDay(cases);
     return days.map((d) => {
       const key = dateKey(d);
@@ -65,7 +68,7 @@ export default function MetricsPage() {
         downtime: downtimeMap[key] ?? 0,
       };
     });
-  }, [cases, downtimeMap]);
+  }, [cases, downtimeMap, PERIOD_START, PERIOD_END]);
 
   const totals = useMemo(() => {
     let productionPts = 0;
@@ -108,7 +111,7 @@ export default function MetricsPage() {
     }
 
     return { totalPts, extraPts, casesCount, dtTotal, avgQuality };
-  }, [cases, downtimeMap]);
+  }, [cases, downtimeMap, PERIOD_START, PERIOD_END]);
 
   const handleNavigateMetrics = () => {
     setMenuOpen(false);
@@ -138,7 +141,7 @@ export default function MetricsPage() {
           totalExtras={totals.extraPts}
         />
 
-        <div style={styles.card}>
+        <div  className="card" style={styles.card}>
           <div style={styles.cardHeader}>
             <h2 style={styles.sectionTitle}>Producción por día</h2>
             <div style={styles.toggle}>
@@ -163,7 +166,7 @@ export default function MetricsPage() {
           )}
         </div>
 
-        <div style={styles.card}>
+        <div  className="card" style={styles.card}>
           <h2 style={styles.sectionTitle}>Desglose por tipo</h2>
           <MetricsByType cases={cases.filter((c) => {
             const ts = c.timestamp?.toDate?.();
@@ -181,7 +184,7 @@ export default function MetricsPage() {
 const styles = {
   page: {
     minHeight: '100vh',
-    background: 'var(--bg)',
+    background: 'transparent',
     color: 'var(--text)',
   },
   container: {
@@ -193,7 +196,6 @@ const styles = {
     padding: '24px 16px 48px',
   },
   card: {
-    background: 'var(--bg-card)',
     border: '1px solid var(--border)',
     borderRadius: '16px',
     padding: '20px',

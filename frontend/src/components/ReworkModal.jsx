@@ -16,7 +16,7 @@ export default function ReworkModal({
 
   return (
     <div style={styles.overlay}>
-      <div style={styles.modal}>
+      <div  className="glass" style={styles.modal}>
         <h3 style={styles.title}>Marcar Rework</h3>
         <p style={styles.subtitle}>
           Caso: <strong>{caseItem.code}</strong> · {caseItem.description}
@@ -94,7 +94,6 @@ const styles = {
     zIndex: 1000,
   },
   modal: {
-    background: 'var(--bg-card)',
     borderRadius: '16px',
     padding: '28px',
     width: '92%',

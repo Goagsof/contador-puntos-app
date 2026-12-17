@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 
 const PURPLE = '#8B5CF6';
 
@@ -15,9 +16,13 @@ export default function DowntimeModal({ isOpen, currentHours, onSave, onCancel }
     onSave(Number(value));
   };
 
-  return (
+  const modalContent = (
     <div style={styles.overlay} onClick={onCancel}>
-      <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+      <div
+        className="glass-modal"
+        style={styles.modal}
+        onClick={(e) => e.stopPropagation()}
+      >
         <h3 style={styles.title}>Tiempo Muerto</h3>
         <p style={styles.subtitle}>
           Suma 0.5 puntos por cada hora sin producción (máx. 8 hrs)
@@ -53,25 +58,25 @@ export default function DowntimeModal({ isOpen, currentHours, onSave, onCancel }
       </div>
     </div>
   );
+
+  return createPortal(modalContent, document.body);
 }
 
 const styles = {
   overlay: {
     position: 'fixed',
     inset: 0,
-    background: 'rgba(0,20,40,0.4)',
+    background: 'rgba(0,20,40,0.5)',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,
   },
   modal: {
-    background: 'var(--bg-card)',
     borderRadius: '16px',
     padding: '28px',
     width: '92%',
     maxWidth: '440px',
-    boxShadow: 'var(--shadow)',
   },
   title: {
     margin: '0 0 6px 0',

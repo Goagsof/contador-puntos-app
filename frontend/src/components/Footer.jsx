@@ -10,7 +10,7 @@ export default function Footer() {
 
   return (
     <>
-      <footer style={styles.footer}>
+      <footer className="glass-footer" style={styles.footer}>
         <div style={styles.container}>
           <span style={styles.copy}>
             © {YEAR} {AUTHOR}
@@ -30,7 +30,7 @@ export default function Footer() {
 
       {modal && (
         <div style={styles.overlay} onClick={() => setModal(null)}>
-          <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+          <div className="glass" style={styles.modal} onClick={(e) => e.stopPropagation()}>
             <div style={styles.modalHeader}>
               <h3 style={styles.modalTitle}>
                 {modal === 'privacy' ? 'Política de privacidad' : 'Contacto'}
@@ -76,8 +76,6 @@ export default function Footer() {
 const styles = {
   footer: {
     marginTop: 'auto',
-    borderTop: '1px solid var(--border)',
-    background: 'var(--bg-card)',
     padding: '16px 20px',
   },
   container: {
@@ -116,7 +114,6 @@ const styles = {
     padding: '20px',
   },
   modal: {
-    background: 'var(--bg-card)',
     border: '1px solid var(--border)',
     borderRadius: '16px',
     boxShadow: 'var(--shadow)',

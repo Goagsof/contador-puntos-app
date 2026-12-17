@@ -73,7 +73,7 @@ const handleNavigateMetrics = () => {
 
       <main style={styles.main}>
         <div style={styles.twoCols}>
-          <section style={{ ...styles.card, ...styles.leftCard }}>
+          <section className="card" style={{ ...styles.card, ...styles.leftCard }}>
             <OperationsPanel
               departments={allowedDepartments}
               onOperationClick={handleOperationClick}
@@ -81,18 +81,18 @@ const handleNavigateMetrics = () => {
           </section>
 
           <aside style={styles.rightCol}>
-            <div style={styles.card}>
+            <div className="card" style={styles.card}>
               <h2 style={styles.sectionTitle}>Resumen</h2>
               <SummaryPanel />
             </div>
-            <div style={{ ...styles.card, flex: 1 }}>
+            <div className="card" style={{ ...styles.card, flex: 1 }}>
               <h2 style={styles.sectionTitle}>Controles</h2>
               <ControlPanel />
             </div>
           </aside>
         </div>
 
-        <section style={{ ...styles.card, marginTop: '24px' }}>
+        <section className="card" style={{ ...styles.card, marginTop: '24px' }}>
           <h2 style={styles.sectionTitle}>Historial de Casos</h2>
           <HistoryPanel />
         </section>
@@ -117,7 +117,7 @@ const handleNavigateMetrics = () => {
 const styles = {
   page: {
     minHeight: '100vh',
-    background: 'var(--bg)',
+    background: 'transparent',
     fontFamily: "'Segoe UI', Roboto, sans-serif",
     color: 'var(--text)',
   },
@@ -144,7 +144,6 @@ const styles = {
     height: '100%',
   },
   card: {
-    background: 'var(--bg-card)',
     borderRadius: '16px',
     border: '1px solid var(--border)',
     padding: '20px',

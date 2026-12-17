@@ -40,7 +40,7 @@ export default function CodeModal({ isOpen, operation, onConfirm, onOmit, onCanc
 
   return (
     <div style={styles.overlay}>
-      <div style={styles.modal}>
+      <div className="glass" style={styles.modal}>
         <h3 style={styles.title}>Ingresar código para {operation.description}</h3>
         <input
           type="text"
@@ -92,7 +92,6 @@ const styles = {
     zIndex: 1000,
   },
   modal: {
-    background: 'var(--bg-card)',
     borderRadius: '16px',
     padding: '28px',
     width: '92%',

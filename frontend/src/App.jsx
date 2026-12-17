@@ -20,27 +20,27 @@ function App() {
   return (
     <BrowserRouter>
       <ThemeProvider>
-        <ConfigProvider>
-          <AuthProvider>
+        <AuthProvider>
+          <ConfigProvider>
             <CasesProvider>
               <Routes>
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/maintenance" element={<Maintenance />} />
+                <Route path="/disabled" element={<Disabled />} />
                 <Route path="/admin" element={<ProtectedRoute requireAdmin><AdminDashboard /></ProtectedRoute>} />
+                <Route path="/admin/usuarios" element={<ProtectedRoute requireAdmin><AdminUsers /></ProtectedRoute>} />
                 <Route path="/empleado" element={<ProtectedRoute><EmployeeDashboard /></ProtectedRoute>} />
                 <Route path="/lider" element={<ProtectedRoute requireLeader><LeaderDashboard /></ProtectedRoute>} />
                 <Route path="/lider/empleado/:uid" element={<ProtectedRoute requireLeader><LeaderEmployeeDetail /></ProtectedRoute>} />
                 <Route path="/ajustes" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
                 <Route path="/metricas" element={<ProtectedRoute><MetricsPage /></ProtectedRoute>} />
-                <Route path="/admin/usuarios" element={<ProtectedRoute requireAdmin><AdminUsers /></ProtectedRoute>} />
-                <Route path="/disabled" element={<Disabled />} />
                 <Route path="/" element={<Navigate to="/login" replace />} />
                 <Route path="*" element={<Navigate to="/login" replace />} />
               </Routes>
             </CasesProvider>
-          </AuthProvider>
-        </ConfigProvider>
+          </ConfigProvider>
+        </AuthProvider>
       </ThemeProvider>
     </BrowserRouter>
   );
